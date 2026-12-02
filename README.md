@@ -75,7 +75,7 @@ python -m dispatch board --open     # build docs/index.html and open it
 python -m dispatch plan             # the same plan in the terminal
 python -m dispatch notices          # every client notice (add --lang es or --lang en)
 python -m dispatch licenses         # the license check
-python -m dispatch plan --now "2026-12-07 13:00"   # replan the day from another time
+python -m dispatch --now "2026-12-07 13:00" plan   # replan the day from another time
 python -m unittest discover -s tests -v
 ```
 
