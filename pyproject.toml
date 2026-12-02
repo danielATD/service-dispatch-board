@@ -1,0 +1,16 @@
+[project]
+name = "service-dispatch-board"
+version = "0.1.0"
+description = "A small IT service dispatch desk: intake, priority, technician scheduling, SLA escalation, client notices and reports, with a static web board."
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Daniel Tejera" }]
+
+[project.scripts]
+dispatch = "dispatch.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["dispatch*"]
+
+[tool.setuptools.package-data]
+dispatch = ["web/*"]

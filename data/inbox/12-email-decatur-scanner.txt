@@ -1,0 +1,6 @@
+Channel: email
+From: Tom Price <tprice@decaturfamilyclinic.example>
+Received: 2026-12-07 08:52
+Subject: Reception scanner not sending
+
+The scanner at reception stopped sending scans to email. Several of us use it for intake forms.

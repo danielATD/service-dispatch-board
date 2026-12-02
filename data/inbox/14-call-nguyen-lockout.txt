@@ -1,0 +1,7 @@
+Channel: phone
+Caller: Linh Nguyen
+Client: nguyen-accounting
+Received: 2026-12-07 08:55
+Subject: Two staff locked out
+
+Two staff are locked out after the password change on Friday. They have a filing deadline today.

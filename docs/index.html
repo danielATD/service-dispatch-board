@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dispatch board, sample day</title>
+<style>:root {
+  --bg: #f4f6f8; --card: #ffffff; --ink: #18202b; --muted: #5d6877; --line: #e3e7ec;
+  --accent: #1f5fd1; --accent-soft: #e8f0fd;
+  --p1: #c4291c; --p1-soft: #fdecea; --p2: #c25e00; --p2-soft: #fff1e3;
+  --p3: #1f5fd1; --p3-soft: #e8f0fd; --p4: #5d6877; --p4-soft: #eef1f4;
+  --ok: #1d7a46; --ok-soft: #e5f4ec; --warn: #a15c00; --warn-soft: #fff4e0;
+  --radius: 12px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+h1, h2, h3 { margin: 0; letter-spacing: -0.01em; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
+
+.top { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
+  padding: 28px 32px 20px; max-width: 1360px; margin: 0 auto; }
+.eyebrow { margin: 0 0 4px; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
+h1 { font-size: 30px; }
+.sub { margin: 4px 0 0; color: var(--muted); }
+.clock { display: grid; justify-items: end; text-align: right; }
+.clock-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.clock-time { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.clock-note { font-size: 12px; color: var(--muted); max-width: 260px; }
+
+main { max-width: 1360px; margin: 0 auto; padding: 0 32px 24px; display: grid; gap: 20px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; min-width: 0; }
+.card-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+.card-head h2 { font-size: 18px; }
+.card-head p { margin: 0; color: var(--muted); font-size: 14px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+.kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.kpi { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.kpi b { display: block; font-size: 28px; font-variant-numeric: tabular-nums; }
+.kpi span { color: var(--muted); font-size: 13px; }
+.kpi.alert { border-color: #f3c3be; background: var(--p1-soft); }
+.kpi.alert b { color: var(--p1); }
+
+.pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.pill.P1 { background: var(--p1-soft); color: var(--p1); }
+.pill.P2 { background: var(--p2-soft); color: var(--p2); }
+.pill.P3 { background: var(--p3-soft); color: var(--p3); }
+.pill.P4 { background: var(--p4-soft); color: var(--p4); }
+.tag { display: inline-block; font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+.status { font-size: 13px; font-weight: 600; }
+.status.Scheduled { color: var(--ok); } .status.Escalated { color: var(--p1); } .status.Queued { color: var(--warn); }
+
+.queue { display: grid; }
+.qrow { display: grid; grid-template-columns: 70px 44px minmax(160px, 1.1fr) minmax(220px, 2fr) 150px 170px 150px;
+  gap: 12px; align-items: center; padding: 11px 8px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.qrow:hover { background: #f8fafc; }
+.qrow.head { cursor: default; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding-top: 0; }
+.qrow.head:hover { background: none; }
+.qid { font-weight: 600; font-variant-numeric: tabular-nums; }
+.qclient small, .qsubj small, .qtech small { display: block; color: var(--muted); font-size: 12.5px; }
+.count { font-variant-numeric: tabular-nums; font-weight: 700; }
+.count.red { color: var(--p1); } .count.amber { color: var(--warn); } .count.green { color: var(--ok); }
+.count small { display: block; font-weight: 400; color: var(--muted); font-size: 12.5px; }
+
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 10px; border-radius: 3px; display: inline-block; }
+.sw.ticket { background: var(--accent); } .sw.booked { background: #7d8aa0; }
+.sw.travel { background: repeating-linear-gradient(45deg, #cfd6df 0 4px, #eef1f4 4px 8px); }
+.sw.break { background: #e6e9ee; } .sw.now { background: var(--p1); width: 3px; height: 14px; }
+.timeline-wrap { overflow-x: auto; }
+.timeline { min-width: 980px; position: relative; }
+.hours, .lane { display: grid; grid-template-columns: 170px 1fr; }
+.hours .ticks { position: relative; height: 22px; }
+.hours .ticks span { position: absolute; font-size: 12px; color: var(--muted); transform: translateX(-50%); }
+.lane { border-top: 1px solid var(--line); min-height: 64px; }
+.lane .who { padding: 10px 10px 10px 0; }
+.lane .who b { display: block; font-size: 14px; }
+.lane .who small { color: var(--muted); font-size: 12px; }
+.track { position: relative; background-image: linear-gradient(to right, var(--line) 1px, transparent 1px); }
+.off { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, #f1f3f6 0 6px, #fafbfc 6px 12px); }
+.blk { position: absolute; top: 8px; bottom: 8px; border-radius: 7px; padding: 4px 7px; font-size: 12px; line-height: 1.25;
+  overflow: hidden; color: #fff; background: var(--accent); border: 1px solid rgba(0,0,0,.05); cursor: default; }
+.blk.ticket { cursor: pointer; }
+.blk.ticket.P1 { background: var(--p1); } .blk.ticket.P2 { background: var(--p2); }
+.blk.ticket.P4 { background: #4b5a70; }
+.blk.booked { background: #7d8aa0; }
+.blk.travel { background: repeating-linear-gradient(45deg, #cfd6df 0 4px, #eef1f4 4px 8px); color: var(--muted); }
+.blk.break { background: #e6e9ee; color: var(--muted); }
+.blk b { display: block; white-space: nowrap; }
+.blk span { white-space: nowrap; }
+.nowline { position: absolute; top: 22px; bottom: 0; width: 2px; background: var(--p1); z-index: 3; }
+
+.esc { border: 1px solid #f3c3be; background: var(--p1-soft); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+.esc h3 { font-size: 15px; margin: 6px 0 6px; }
+.esc p { margin: 0 0 8px; }
+.esc ul { margin: 0; padding-left: 18px; color: var(--ink); }
+.esc .meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.queued { border: 1px solid #f1d9ad; background: var(--warn-soft); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+.empty { color: var(--muted); }
+
+.urow { display: grid; grid-template-columns: 150px 1fr 56px; gap: 12px; align-items: center; margin-bottom: 14px; }
+.urow small { display: block; color: var(--muted); font-size: 12px; }
+.ubar { position: relative; height: 14px; background: #eef1f4; border-radius: 99px; }
+.ubar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: var(--accent); }
+.ubar i.low { background: #8fb0ea; }
+.ubar .target { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+.upct { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.unote { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
+
+.bars .brow { display: grid; grid-template-columns: 150px 1fr 34px; gap: 10px; align-items: center; margin-bottom: 9px; font-size: 14px; }
+.bars .bbar { height: 12px; background: #eef1f4; border-radius: 99px; overflow: hidden; }
+.bars .bbar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.bars .bbar i.alert { background: var(--p1); } .bars .bbar i.muted { background: #9aa6b6; } .bars .bbar i.warn { background: var(--warn); }
+.bars b { text-align: right; font-variant-numeric: tabular-nums; }
+
+.table-wrap { overflow-x: auto; }
+table.lic { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 760px; }
+.lic th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; padding: 0 10px 8px; }
+.lic td { border-top: 1px solid var(--line); padding: 10px; vertical-align: top; }
+.lic td.n { text-align: right; font-variant-numeric: tabular-nums; }
+.lic .chk { color: var(--warn); font-weight: 600; } .lic .okk { color: var(--ok); font-weight: 600; }
+.lic tfoot td { font-weight: 700; }
+
+.notices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.notice { border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 8px; align-content: start; }
+.notice .nhead { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.notice .kind { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); }
+.notice .kind.Delay { color: var(--p1); } .notice .kind.Maintenance { color: var(--warn); } .notice .kind.Resolved { color: var(--ok); }
+.notice p { margin: 0; font-size: 14px; }
+.notice .to { font-size: 12.5px; color: var(--muted); }
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.lang button { border: 0; background: #fff; font: inherit; font-size: 12px; padding: 2px 8px; cursor: pointer; color: var(--muted); }
+.lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+.drawer { position: fixed; inset: 0; background: rgba(24,32,43,.35); display: flex; justify-content: flex-end; z-index: 10; }
+.drawer[hidden] { display: none; }
+.panel { background: #fff; width: min(460px, 100%); height: 100%; overflow-y: auto; padding: 24px; }
+.panel h3 { font-size: 20px; margin: 8px 0 4px; }
+.panel dl { display: grid; grid-template-columns: 120px 1fr; gap: 6px 12px; font-size: 14px; }
+.panel dt { color: var(--muted); }
+.panel dd { margin: 0; }
+.panel ul { padding-left: 18px; font-size: 14px; }
+.panel .close { float: right; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 4px 10px; cursor: pointer; font: inherit; }
+
+footer { max-width: 1360px; margin: 0 auto; padding: 0 32px 32px; color: var(--muted); font-size: 13px; }
+
+@media (max-width: 1100px) {
+  .grid2 { grid-template-columns: 1fr; }
+  .notices { grid-template-columns: 1fr 1fr; }
+  .kpis { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 720px) {
+  .top { flex-direction: column; align-items: flex-start; padding: 20px 16px 14px; }
+  .clock { justify-items: start; text-align: left; }
+  main { padding: 0 12px 20px; gap: 14px; }
+  footer { padding: 0 16px 24px; }
+  h1 { font-size: 26px; }
+  .card { padding: 16px 14px; }
+  .kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kpis .kpi:last-child { grid-column: span 2; }
+  .qrow.head { display: none; }
+  .qrow { grid-template-columns: auto auto 1fr; grid-template-areas: "id pri cnt" "client client client" "subj subj subj" "tech tech st";
+    gap: 4px 10px; padding: 12px 4px; }
+  .qrow > :nth-child(1) { grid-area: id; } .qrow > :nth-child(2) { grid-area: pri; }
+  .qrow > :nth-child(3) { grid-area: client; } .qrow > :nth-child(4) { grid-area: subj; }
+  .qrow > :nth-child(5) { grid-area: tech; } .qrow > :nth-child(6) { grid-area: cnt; text-align: right; }
+  .qrow > :nth-child(7) { grid-area: st; text-align: right; }
+  .count small { display: inline; margin-left: 4px; }
+  .urow { grid-template-columns: 110px 1fr 46px; }
+  .bars .brow { grid-template-columns: 120px 1fr 28px; }
+  .notices { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <p class="eyebrow" id="company"></p>
+    <h1>Dispatch board</h1>
+    <p class="sub" id="day"></p>
+  </div>
+  <div class="clock" aria-live="polite">
+    <span class="clock-label">Board time, ET</span>
+    <span class="clock-time" id="clock">--:--</span>
+    <span class="clock-note">Sample data. The clock starts at 9:00 AM and runs in real time.</span>
+  </div>
+</header>
+<main>
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card">
+    <div class="card-head"><h2>Queue</h2><p>New requests from this morning, sorted by priority and SLA deadline.</p></div>
+    <div class="queue" id="queue"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Today's schedule</h2><p>Remote and field technicians, 8:30 AM to 5:30 PM. Field jobs include travel time.</p></div>
+    <div class="legend">
+      <span><i class="sw ticket"></i>Ticket</span><span><i class="sw booked"></i>Booked earlier</span>
+      <span><i class="sw travel"></i>Travel</span><span><i class="sw break"></i>Lunch or internal</span>
+      <span><i class="sw now"></i>Now</span>
+    </div>
+    <div class="timeline-wrap"><div class="timeline" id="timeline"></div></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <div class="card-head"><h2>Escalations</h2><p>Requests that cannot start inside the SLA with the people and rules we have today.</p></div>
+      <div id="escalations"></div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>Technician utilization</h2><p>Billable hours against hours available today. Target 75%.</p></div>
+      <div id="util"></div>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <section class="card">
+      <div class="card-head"><h2>Tickets by status</h2><p>Open work from earlier days plus this morning.</p></div>
+      <div id="status" class="bars"></div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>Open tickets by age</h2><p>How long each open ticket has been waiting.</p></div>
+      <div id="ages" class="bars"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card-head"><h2>License check</h2><p>Seats bought against the accounts that hold them, from the license and user exports.</p></div>
+    <div class="table-wrap"><table class="lic" id="licenses"></table></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Client notices</h2><p>Messages ready to send. Each one opens in the client's language.</p></div>
+    <div id="notices" class="notices"></div>
+  </section>
+</main>
+<footer>Sample day with made-up clients. Generated by <code>python -m dispatch board</code>.</footer>
+<div class="drawer" id="drawer" hidden></div>
+<script>const DATA = {"company": "Peachtree Tech Partners (fictional)", "now": "2026-12-07T09:00", "day_start": "2026-12-07T08:30", "day_end": "2026-12-07T17:30", "tickets": [{"id": "T-1061", "priority": "P1", "client": "Hartwell & Reyes Law", "zone": "Buckhead", "tier": "Gold", "subject": "Internet down, whole office", "channel": "phone", "contact": "Robert Hartwell, office manager", "category": "Network", "mode": "field", "minutes": 120, "impact": "high", "urgency": "high", "why": ["category network (\"internet\")", "impact high (\"whole office\")", "urgency high (\"down\")"], "lang": "en", "received": "2026-12-07T08:20", "start_by": "2026-12-07T09:30", "status": "Scheduled", "tech": "Sam Patel", "start": "2026-12-07T09:30", "end": "2026-12-07T11:30", "escalation": null, "options": [], "note": null, "notices": [{"kind": "Received", "lang": "en", "en": "Hi Robert, we got your request \"Internet down, whole office\". Your ticket number is T-1061. We are looking at it now and will update you by Monday, December 7 at 9:15 AM.", "es": "Hola Robert, recibimos tu solicitud \"Internet down, whole office\" con el número T-1061. Ya la estamos revisando y te escribimos de nuevo a más tardar el lunes 7 de diciembre a las 09:15."}, {"kind": "Scheduled", "lang": "en", "en": "Hi Robert, Sam will be at your office on Monday, December 7 at 9:30 AM to work on T-1061. If that time does not work for you, reply here and we will move it.", "es": "Hola Robert, Sam irá en persona el lunes 7 de diciembre a las 09:30 para atender T-1061. Si esa hora no te sirve, responde este mensaje y la cambiamos."}]}, {"id": "T-1064", "priority": "P1", "client": "Decatur Family Clinic", "zone": "Decatur", "tier": "Gold", "subject": "I think I made a mistake", "channel": "email", "contact": "Karen Mills", "category": "Security", "mode": "remote", "minutes": 90, "impact": "medium", "urgency": "high", "why": ["category security (\"clicked the link\")", "impact raised to medium: one stolen password can reach the whole mailbox and contacts", "urgency high (\"typed my password\")", "security incident: one level up"], "lang": "en", "received": "2026-12-07T08:40", "start_by": "2026-12-07T09:40", "status": "Scheduled", "tech": "Maria Alvarez", "start": "2026-12-07T09:00", "end": "2026-12-07T10:30", "escalation": null, "options": [], "note": null, "notices": [{"kind": "Received", "lang": "en", "en": "Hi Karen, we got your request \"I think I made a mistake\". Your ticket number is T-1064. We are looking at it now and will update you by Monday, December 7 at 9:15 AM.", "es": "Hola Karen, recibimos tu solicitud \"I think I made a mistake\" con el número T-1064. Ya la estamos revisando y te escribimos de nuevo a más tardar el lunes 7 de diciembre a las 09:15."}, {"kind": "Scheduled", "lang": "en", "en": "Hi Karen, Maria will connect remotely on Monday, December 7 at 9:00 AM to work on T-1064. If that time does not work for you, reply here and we will move it.", "es": "Hola Karen, Maria se conectará en remoto el lunes 7 de diciembre a las 09:00 para atender T-1064. Si esa hora no te sirve, responde este mensaje y la cambiamos."}]}, {"id": "T-1060", "priority": "P2", "client": "Midtown Dental Studio", "zone": "Midtown", "tier": "Gold", "subject": "Printers offline at the front desk", "channel": "email", "contact": "Amy Chen", "category": "Printers and scanners", "mode": "remote", "minutes": 60, "impact": "medium", "urgency": "high", "why": ["category printers (\"printers\")", "impact medium (\"front desk\")", "urgency high (\"patients are waiting\")"], "lang": "en", "received": "2026-12-07T08:05", "start_by": "2026-12-07T12:30", "status": "Scheduled", "tech": "Kevin Brooks", "start": "2026-12-07T09:00", "end": "2026-12-07T10:00", "escalation": null, "options": [], "note": null, "notices": [{"kind": "Received", "lang": "en", "en": "Hi Amy, we got your request \"Printers offline at the front desk\". Your ticket number is T-1060. We are looking at it now and will update you by Monday, December 7 at 9:30 AM.", "es": "Hola Amy, recibimos tu solicitud \"Printers offline at the front desk\" con el número T-1060. Ya la estamos revisando y te escribimos de nuevo a más tardar el lunes 7 de diciembre a las 09:30."}, {"kind": "Scheduled", "lang": "en", "en": "Hi Amy, Kevin will connect remotely on Monday, December 7 at 9:00 AM to work on T-1060. If that time does not work for you, reply here and we will move it.", "es": "Hola Amy, Kevin se conectará en remoto el lunes 7 de diciembre a las 09:00 para atender T-1060. Si esa hora no te sirve, responde este mensaje y la cambiamos."}]}, {"id": "T-1062", "priority": "P2", "client": "Casa Luna Restaurant Group", "zone": "Decatur", "tier": "Standard", "subject": "La computadora de la caja no enciende", "channel": "web-form", "contact": "Lucia Herrera", "category": "Hardware", "mode": "field", "minutes": 90, "impact": "medium", "urgency": "high", "why": ["category hardware (\"no enciende\")", "impact medium (\"la caja\")", "urgency high (\"no podemos\")"], "lang": "es", "received": "2026-12-07T08:12", "start_by": "2026-12-07T16:30", "status": "Scheduled", "tech": "Dana Whitfield", "start": "2026-12-07T09:30", "end": "2026-12-07T11:00", "escalation": null, "options": [], "note": null, "notices": [{"kind": "Received", "lang": "es", "en": "Hi Lucia, we got your request \"La computadora de la caja no enciende\". Your ticket number is T-1062. We are looking at it now and will update you by Monday, December 7 at 9:30 AM.", "es": "Hola Lucia, recibimos tu solicitud \"La computadora de la caja no enciende\" con el número T-1062. Ya la estamos revisando y te escribimos de nuevo a más tardar el lunes 7 de diciembre a las 09:30."}, {"kind": "Scheduled", "lang": "es", "en": "Hi Lucia, Dana will be at your office on Monday, December 7 at 9:30 AM to work on T-1062. If that time does not work for you, reply here and we will move it.", "es": "Hola Lucia, Dana irá en persona el lunes 7 de diciembre a las 09:30 para atender T-1062. Si esa hora no te sirve, responde este mensaje y la cambiamos."}]}, {"id": "T-1069", "priority": "P2", "client": "Marietta Auto Parts", "zone": "Marietta", "tier": "Standard", "subject": "Wi-Fi del almacén se cae", "channel": "phone", "contact": "Jorge Ramirez, gerente", "category": "Network", "mode": "field", "minutes": 120, "impact": "medium", "urgency": "high", "why": ["category network (\"wi-fi\")", "impact medium (\"almacén\")", "urgency high (\"no pueden\")"], "lang": "es", "received": "2026-12-07T08:50", "start_by": "2026-12-07T16:50", "status": "Escalated", "tech": null, "start": null, "end": null, "escalation": "Only Sam Patel can take it and there is no free slot today; the SLA says work starts by 16:50.", "options": ["Maria Alvarez could start at 10:30, remotely for a first look.", "Luis Ortega could start at 13:30, but does not cover Marietta.", "Approve overtime, or agree a new time with the client and log it on the ticket."], "note": null, "notices": [{"kind": "Received", "lang": "es", "en": "Hi Jorge, we got your request \"Wi-Fi del almacén se cae\". Your ticket number is T-1069. We are looking at it now and will update you by Monday, December 7 at 9:30 AM.", "es": "Hola Jorge, recibimos tu solicitud \"Wi-Fi del almacén se cae\" con el número T-1069. Ya la estamos revisando y te escribimos de nuevo a más tardar el lunes 7 de diciembre a las 09:30."}, {"kind": "Delay", "lang": "es", "en": "Hi Jorge, about T-1069: we do not have a technician free in time today, and we don't want you waiting without news. Your ticket is with our service manager, who will call you by Monday, December 7 at 9:30 AM with a firm time.", "es": "Hola Jorge, sobre T-1069: hoy no tenemos un técnico libre a tiempo y no queremos dejarte esperando sin saber. Tu caso ya está con el gerente de servicio, que te llama a más tardar el lunes 7 de diciembre a las 09:30 con una hora firme."}]}, {"id": "T-1073", "priority": "P2", "client": "Nguyen Accounting", "zone": "Buckhead", "tier": "Standard", "subject": "Two staff locked out", "channel": "phone", "contact": "Linh Nguyen", "category": "Accounts and access", "mode": "remote", "minutes": 30, "impact": "medium", "urgency": "high", "why": ["category accounts (\"locked out\")", "impact medium (\"two staff\")", "urgency high (\"deadline today\")"], "lang": "en", "received": "2026-12-07T08:55", "start_by": "2026-12-07T16:55", "status": "Scheduled", "tech": "Kevin Brooks", "start": "2026-12-07T10:00", "end": "2026-12-07T10:30", "escalation": null, "options": [], "note": null, "notices": [{"kind": "Received", "lang": "en", "en": "Hi Linh, we got your request \"Two staff locked out\". Your ticket number is T-1073. We are looking at it now and will update you by Monday, December 7 at 9:30 AM.", "es": "Hola Linh, recibimos tu solicitud \"Two staff locked out\" con el número T-1073. Ya la estamos revisando y te escribimos de nuevo a más tardar el lunes 7 de diciembre a las 09:30."}, {"kind": "Scheduled", "lang": "en", "en": "Hi Linh, Kevin will connect remotely on Monday, December 7 at 10:00 AM to work on T-1073. If that time does not work for you, reply here and we will move it.", "es": "Hola Linh, Kevin se conectará en remoto el lunes 7 de diciembre a las 10:00 para atender T-1073. Si esa hora no te sirve, responde este mensaje y la cambiamos."}]}, {"id": "T-1067", "priority": "P3", "client": "Hartwell & Reyes Law", "zone": "Buckhead", "tier": "Gold", "subject": "Outlook keeps asking for a password", "channel": "web-form", "contact": "Dana Reyes", "category": "Microsoft 365", "mode": "remote", "minutes": 45, "impact": "medium", "urgency": "medium", "why": ["category m365 (\"outlook\")", "impact medium (\"3 people\")"], "lang": "en", "received": "2026-12-07T08:26", "start_by": "2026-12-07T17:30", "status": "Scheduled", "tech": "Kevin Brooks", "start": "2026-12-07T10:30", "end": "2026-12-07T11:15", "escalation": null, "options": [], "note": null, "notices": [{"kind": "Received", "lang": "en", "en": "Hi Dana, we got your request \"Outlook keeps asking for a password\". Your ticket number is T-1067. We are looking at it now and will update you by Monday, December 7 at 11:00 AM.", "es": "Hola Dana, recibimos tu solicitud \"Outlook keeps asking for a password\" con el número T-1067. Ya la estamos revisando y te escribimos de nuevo a más tardar el lunes 7 de diciembre a las 11:00."}, {"kind": "Scheduled", "lang": "en", "en": "Hi Dana, Kevin will connect remotely on Monday, December 7 at 10:30 AM to work on T-1067. If that time does not work for you, reply here and we will move it.", "es": "Hola Dana, Kevin se conectará en remoto el lunes 7 de diciembre a las 10:30 para atender T-1067. Si esa hora no te sirve, responde este mensaje y la cambiamos."}]}, {"id": "T-1071", "priority": "P3", "client": "Decatur Family Clinic", "zone": "Decatur", "tier": "Gold", "subject": "Reception scanner not sending", "channel": "email", "contact": "Tom Price", "category": "Printers and scanners", "mode": "remote", "minutes": 60, "impact": "medium", "urgency": "medium", "why": ["category printers (\"scanner\")", "impact medium (\"reception\")"], "lang": "en", "received": "2026-12-07T08:52", "start_by": "2026-12-08T08:52", "status": "Scheduled", "tech": "Kevin Brooks", "start": "2026-12-07T11:15", "end": "2026-12-07T12:15", "escalation": null, "options": [], "note": null, "notices": [{"kind": "Received", "lang": "en", "en": "Hi Tom, we got your request \"Reception scanner not sending\". Your ticket number is T-1071. We are looking at it now and will update you by Monday, December 7 at 11:00 AM.", "es": "Hola Tom, recibimos tu solicitud \"Reception scanner not sending\" con el número T-1071. Ya la estamos revisando y te escribimos de nuevo a más tardar el lunes 7 de diciembre a las 11:00."}, {"kind": "Scheduled", "lang": "en", "en": "Hi Tom, Kevin will connect remotely on Monday, December 7 at 11:15 AM to work on T-1071. If that time does not work for you, reply here and we will move it.", "es": "Hola Tom, Kevin se conectará en remoto el lunes 7 de diciembre a las 11:15 para atender T-1071. Si esa hora no te sirve, responde este mensaje y la cambiamos."}]}, {"id": "T-1065", "priority": "P3", "client": "Marietta Auto Parts", "zone": "Marietta", "tier": "Standard", "subject": "POS lento en el mostrador 2", "channel": "phone", "contact": "Jorge Ramirez, gerente", "category": "Software", "mode": "remote", "minutes": 60, "impact": "low", "urgency": "high", "why": ["category software (\"lento\")", "urgency high (\"urgente\")"], "lang": "es", "received": "2026-12-07T08:31", "start_by": "2026-12-09T08:31", "status": "Scheduled", "tech": "Kevin Brooks", "start": "2026-12-07T13:00", "end": "2026-12-07T14:00", "escalation": null, "options": [], "note": null, "notices": [{"kind": "Received", "lang": "es", "en": "Hi Jorge, we got your request \"POS lento en el mostrador 2\". Your ticket number is T-1065. We are looking at it now and will update you by Monday, December 7 at 11:00 AM.", "es": "Hola Jorge, recibimos tu solicitud \"POS lento en el mostrador 2\" con el número T-1065. Ya la estamos revisando y te escribimos de nuevo a más tardar el lunes 7 de diciembre a las 11:00."}, {"kind": "Scheduled", "lang": "es", "en": "Hi Jorge, Kevin will connect remotely on Monday, December 7 at 1:00 PM to work on T-1065. If that time does not work for you, reply here and we will move it.", "es": "Hola Jorge, Kevin se conectará en remoto el lunes 7 de diciembre a las 13:00 para atender T-1065. Si esa hora no te sirve, responde este mensaje y la cambiamos."}]}, {"id": "T-1068", "priority": "P4", "client": "Midtown Dental Studio", "zone": "Midtown", "tier": "Gold", "subject": "Move the x-ray workstation", "channel": "email", "contact": "Amy Chen", "category": "Hardware", "mode": "field", "minutes": 90, "impact": "low", "urgency": "low", "why": ["category hardware (\"workstation\")", "urgency low (\"whenever\")"], "lang": "en", "received": "2026-12-07T08:44", "start_by": "2026-12-10T08:44", "status": "Scheduled", "tech": "Luis Ortega", "start": "2026-12-07T13:30", "end": "2026-12-07T15:00", "escalation": null, "options": [], "note": null, "notices": [{"kind": "Received", "lang": "en", "en": "Hi Amy, we got your request \"Move the x-ray workstation\". Your ticket number is T-1068. We are looking at it now and will update you by Monday, December 7 at 1:00 PM.", "es": "Hola Amy, recibimos tu solicitud \"Move the x-ray workstation\" con el número T-1068. Ya la estamos revisando y te escribimos de nuevo a más tardar el lunes 7 de diciembre a las 13:00."}, {"kind": "Scheduled", "lang": "en", "en": "Hi Amy, Luis will be at your office on Monday, December 7 at 1:30 PM to work on T-1068. If that time does not work for you, reply here and we will move it.", "es": "Hola Amy, Luis irá en persona el lunes 7 de diciembre a las 13:30 para atender T-1068. Si esa hora no te sirve, responde este mensaje y la cambiamos."}]}, {"id": "T-1063", "priority": "P4", "client": "Nguyen Accounting", "zone": "Buckhead", "tier": "Standard", "subject": "New hire on Wednesday", "channel": "email", "contact": "Linh Nguyen", "category": "New user", "mode": "field", "minutes": 120, "impact": "low", "urgency": "low", "why": ["category onboarding (\"new hire\")", "urgency low (\"no rush\")"], "lang": "en", "received": "2026-12-07T07:48", "start_by": "2026-12-11T17:30", "status": "Scheduled", "tech": "Luis Ortega", "start": "2026-12-07T15:30", "end": "2026-12-07T17:30", "escalation": null, "options": [], "note": null, "notices": [{"kind": "Received", "lang": "en", "en": "Hi Linh, we got your request \"New hire on Wednesday\". Your ticket number is T-1063. We are looking at it now and will update you by Monday, December 7 at 1:00 PM.", "es": "Hola Linh, recibimos tu solicitud \"New hire on Wednesday\" con el número T-1063. Ya la estamos revisando y te escribimos de nuevo a más tardar el lunes 7 de diciembre a las 13:00."}, {"kind": "Scheduled", "lang": "en", "en": "Hi Linh, Luis will be at your office on Monday, December 7 at 3:30 PM to work on T-1063. If that time does not work for you, reply here and we will move it.", "es": "Hola Linh, Luis irá en persona el lunes 7 de diciembre a las 15:30 para atender T-1063. Si esa hora no te sirve, responde este mensaje y la cambiamos."}]}, {"id": "T-1066", "priority": "P4", "client": "Ponce Street Bakery", "zone": "Midtown", "tier": "Standard", "subject": "Shared mailbox access for Jess", "channel": "email", "contact": "Paula Greene", "category": "Accounts and access", "mode": "remote", "minutes": 30, "impact": "low", "urgency": "medium", "why": ["category accounts (\"shared mailbox\")"], "lang": "en", "received": "2026-12-07T08:15", "start_by": "2026-12-11T17:30", "status": "Scheduled", "tech": "Maria Alvarez", "start": "2026-12-07T10:30", "end": "2026-12-07T11:00", "escalation": null, "options": [], "note": null, "notices": [{"kind": "Received", "lang": "en", "en": "Hi Paula, we got your request \"Shared mailbox access for Jess\". Your ticket number is T-1066. We are looking at it now and will update you by Monday, December 7 at 1:00 PM.", "es": "Hola Paula, recibimos tu solicitud \"Shared mailbox access for Jess\" con el número T-1066. Ya la estamos revisando y te escribimos de nuevo a más tardar el lunes 7 de diciembre a las 13:00."}, {"kind": "Scheduled", "lang": "en", "en": "Hi Paula, Maria will connect remotely on Monday, December 7 at 10:30 AM to work on T-1066. If that time does not work for you, reply here and we will move it.", "es": "Hola Paula, Maria se conectará en remoto el lunes 7 de diciembre a las 10:30 para atender T-1066. Si esa hora no te sirve, responde este mensaje y la cambiamos."}]}, {"id": "T-1072", "priority": "P4", "client": "Ponce Street Bakery", "zone": "Midtown", "tier": "Standard", "subject": "Warning on the office PC", "channel": "email", "contact": "Paula Greene", "category": "Hardware", "mode": "remote", "minutes": 60, "impact": "low", "urgency": "medium", "why": ["category hardware (\"disk\")"], "lang": "en", "received": "2026-12-07T08:33", "start_by": "2026-12-14T08:33", "status": "Scheduled", "tech": "Kevin Brooks", "start": "2026-12-07T14:00", "end": "2026-12-07T15:00", "escalation": null, "options": [], "note": null, "notices": [{"kind": "Received", "lang": "en", "en": "Hi Paula, we got your request \"Warning on the office PC\". Your ticket number is T-1072. We are looking at it now and will update you by Monday, December 7 at 1:00 PM.", "es": "Hola Paula, recibimos tu solicitud \"Warning on the office PC\" con el número T-1072. Ya la estamos revisando y te escribimos de nuevo a más tardar el lunes 7 de diciembre a las 13:00."}, {"kind": "Scheduled", "lang": "en", "en": "Hi Paula, Kevin will connect remotely on Monday, December 7 at 2:00 PM to work on T-1072. If that time does not work for you, reply here and we will move it.", "es": "Hola Paula, Kevin se conectará en remoto el lunes 7 de diciembre a las 14:00 para atender T-1072. Si esa hora no te sirve, responde este mensaje y la cambiamos."}]}, {"id": "T-1070", "priority": "P4", "client": "Casa Luna Restaurant Group", "zone": "Decatur", "tier": "Standard", "subject": "Una licencia más de Microsoft 365", "channel": "web-form", "contact": "Lucia Herrera", "category": "Licensing", "mode": "remote", "minutes": 30, "impact": "low", "urgency": "low", "why": ["category licensing (\"licencia\")", "urgency low (\"cuando puedan\")"], "lang": "es", "received": "2026-12-07T08:35", "start_by": "2026-12-14T08:35", "status": "Scheduled", "tech": "Kevin Brooks", "start": "2026-12-07T15:00", "end": "2026-12-07T15:30", "escalation": null, "options": [], "note": null, "notices": [{"kind": "Received", "lang": "es", "en": "Hi Lucia, we got your request \"Una licencia más de Microsoft 365\". Your ticket number is T-1070. We are looking at it now and will update you by Monday, December 7 at 1:00 PM.", "es": "Hola Lucia, recibimos tu solicitud \"Una licencia más de Microsoft 365\" con el número T-1070. Ya la estamos revisando y te escribimos de nuevo a más tardar el lunes 7 de diciembre a las 13:00."}, {"kind": "Scheduled", "lang": "es", "en": "Hi Lucia, Kevin will connect remotely on Monday, December 7 at 3:00 PM to work on T-1070. If that time does not work for you, reply here and we will move it.", "es": "Hola Lucia, Kevin se conectará en remoto el lunes 7 de diciembre a las 15:00 para atender T-1070. Si esa hora no te sirve, responde este mensaje y la cambiamos."}]}], "techs": [{"name": "Maria Alvarez", "mode": "remote", "zones": [], "skills": ["network", "m365", "security", "accounts"], "shift": ["2026-12-07T08:30", "2026-12-07T17:30"], "blocks": [{"start": "2026-12-07T09:00", "end": "2026-12-07T10:30", "kind": "ticket", "title": "I think I made a mistake", "ticket": "T-1064", "priority": "P1"}, {"start": "2026-12-07T10:30", "end": "2026-12-07T11:00", "kind": "ticket", "title": "Shared mailbox access for Jess", "ticket": "T-1066", "priority": "P4"}, {"start": "2026-12-07T12:30", "end": "2026-12-07T13:00", "kind": "break", "title": "Lunch", "ticket": null, "priority": null}, {"start": "2026-12-07T14:00", "end": "2026-12-07T16:00", "kind": "booked", "title": "Quarterly network review, Midtown Dental", "ticket": null, "priority": null}]}, {"name": "Kevin Brooks", "mode": "remote", "zones": [], "skills": ["accounts", "m365", "software", "printers", "hardware", "licensing"], "shift": ["2026-12-07T08:30", "2026-12-07T17:30"], "blocks": [{"start": "2026-12-07T09:00", "end": "2026-12-07T10:00", "kind": "ticket", "title": "Printers offline at the front desk", "ticket": "T-1060", "priority": "P2"}, {"start": "2026-12-07T10:00", "end": "2026-12-07T10:30", "kind": "ticket", "title": "Two staff locked out", "ticket": "T-1073", "priority": "P2"}, {"start": "2026-12-07T10:30", "end": "2026-12-07T11:15", "kind": "ticket", "title": "Outlook keeps asking for a password", "ticket": "T-1067", "priority": "P3"}, {"start": "2026-12-07T11:15", "end": "2026-12-07T12:15", "kind": "ticket", "title": "Reception scanner not sending", "ticket": "T-1071", "priority": "P3"}, {"start": "2026-12-07T12:30", "end": "2026-12-07T13:00", "kind": "break", "title": "Lunch", "ticket": null, "priority": null}, {"start": "2026-12-07T13:00", "end": "2026-12-07T14:00", "kind": "ticket", "title": "POS lento en el mostrador 2", "ticket": "T-1065", "priority": "P3"}, {"start": "2026-12-07T14:00", "end": "2026-12-07T15:00", "kind": "ticket", "title": "Warning on the office PC", "ticket": "T-1072", "priority": "P4"}, {"start": "2026-12-07T15:00", "end": "2026-12-07T15:30", "kind": "ticket", "title": "Una licencia más de Microsoft 365", "ticket": "T-1070", "priority": "P4"}]}, {"name": "Luis Ortega", "mode": "field", "zones": ["Buckhead", "Midtown"], "skills": ["hardware", "network", "printers", "onboarding"], "shift": ["2026-12-07T08:30", "2026-12-07T17:30"], "blocks": [{"start": "2026-12-07T09:00", "end": "2026-12-07T11:00", "kind": "booked", "title": "Server rack move, Nguyen Accounting", "ticket": null, "priority": null}, {"start": "2026-12-07T12:30", "end": "2026-12-07T13:00", "kind": "break", "title": "Lunch", "ticket": null, "priority": null}, {"start": "2026-12-07T13:00", "end": "2026-12-07T13:30", "kind": "travel", "title": "Travel to Midtown", "ticket": null, "priority": null}, {"start": "2026-12-07T13:30", "end": "2026-12-07T15:00", "kind": "ticket", "title": "Move the x-ray workstation", "ticket": "T-1068", "priority": "P4"}, {"start": "2026-12-07T15:00", "end": "2026-12-07T15:30", "kind": "travel", "title": "Travel to Buckhead", "ticket": null, "priority": null}, {"start": "2026-12-07T15:30", "end": "2026-12-07T17:30", "kind": "ticket", "title": "New hire on Wednesday", "ticket": "T-1063", "priority": "P4"}]}, {"name": "Dana Whitfield", "mode": "field", "zones": ["Decatur", "Midtown"], "skills": ["hardware", "printers", "onboarding"], "shift": ["2026-12-07T08:30", "2026-12-07T17:30"], "blocks": [{"start": "2026-12-07T09:00", "end": "2026-12-07T09:30", "kind": "travel", "title": "Travel to Decatur", "ticket": null, "priority": null}, {"start": "2026-12-07T09:30", "end": "2026-12-07T11:00", "kind": "ticket", "title": "La computadora de la caja no enciende", "ticket": "T-1062", "priority": "P2"}, {"start": "2026-12-07T12:30", "end": "2026-12-07T13:00", "kind": "break", "title": "Lunch", "ticket": null, "priority": null}, {"start": "2026-12-07T13:00", "end": "2026-12-07T14:00", "kind": "booked", "title": "Internal training", "ticket": null, "priority": null}]}, {"name": "Sam Patel", "mode": "field", "zones": ["Marietta", "Buckhead"], "skills": ["network", "hardware", "security"], "shift": ["2026-12-07T08:30", "2026-12-07T13:30"], "blocks": [{"start": "2026-12-07T09:00", "end": "2026-12-07T09:30", "kind": "travel", "title": "Travel to Buckhead", "ticket": null, "priority": null}, {"start": "2026-12-07T09:30", "end": "2026-12-07T11:30", "kind": "ticket", "title": "Internet down, whole office", "ticket": "T-1061", "priority": "P1"}, {"start": "2026-12-07T12:30", "end": "2026-12-07T13:00", "kind": "break", "title": "Lunch", "ticket": null, "priority": null}]}], "utilization": [{"tech": "Maria Alvarez", "mode": "remote", "available_min": 510, "billable_min": 240, "travel_min": 0, "utilization": 0.471}, {"tech": "Kevin Brooks", "mode": "remote", "available_min": 510, "billable_min": 345, "travel_min": 0, "utilization": 0.676}, {"tech": "Luis Ortega", "mode": "field", "available_min": 510, "billable_min": 330, "travel_min": 60, "utilization": 0.647}, {"tech": "Dana Whitfield", "mode": "field", "available_min": 510, "billable_min": 90, "travel_min": 30, "utilization": 0.176}, {"tech": "Sam Patel", "mode": "field", "available_min": 270, "billable_min": 120, "travel_min": 30, "utilization": 0.444}], "status": {"Waiting on parts": 2, "Waiting on client": 3, "In progress": 3, "Resolved today": 2, "Scheduled": 13, "Escalated": 1}, "ages": [{"bucket": "Under 1 day", "count": 14}, {"bucket": "1 to 3 days", "count": 2}, {"bucket": "3 to 7 days", "count": 4}, {"bucket": "Over 7 days", "count": 2}], "licenses": [{"client": "hartwell-reyes", "product": "Microsoft 365 Business Standard", "purchased": 14, "active": 11, "disabled": 2, "status": "Check", "finding": "2 disabled account(s) still hold a seat; 1 seat(s) unassigned", "monthly_waste": 37.5}, {"client": "hartwell-reyes", "product": "Adobe Acrobat Pro", "purchased": 6, "active": 4, "disabled": 0, "status": "Check", "finding": "2 seat(s) unassigned", "monthly_waste": 39.98}, {"client": "midtown-dental", "product": "Microsoft 365 Business Basic", "purchased": 10, "active": 10, "disabled": 1, "status": "Check", "finding": "1 seat(s) over what was bought; 1 disabled account(s) still hold a seat", "monthly_waste": 0.0}, {"client": "midtown-dental", "product": "Dentrix Ascend seat", "purchased": 8, "active": 7, "disabled": 0, "status": "Check", "finding": "1 seat(s) unassigned", "monthly_waste": 45.0}, {"client": "decatur-clinic", "product": "Microsoft 365 Business Premium", "purchased": 12, "active": 12, "disabled": 1, "status": "Check", "finding": "1 seat(s) over what was bought; 1 disabled account(s) still hold a seat", "monthly_waste": 0.0}, {"client": "ponce-bakery", "product": "Microsoft 365 Business Basic", "purchased": 4, "active": 3, "disabled": 0, "status": "Check", "finding": "1 seat(s) unassigned", "monthly_waste": 6.0}, {"client": "nguyen-accounting", "product": "Microsoft 365 Business Standard", "purchased": 9, "active": 10, "disabled": 0, "status": "Check", "finding": "1 seat(s) over what was bought", "monthly_waste": 0.0}, {"client": "nguyen-accounting", "product": "QuickBooks Online Accountant", "purchased": 5, "active": 4, "disabled": 0, "status": "Check", "finding": "1 seat(s) unassigned", "monthly_waste": 0.0}, {"client": "marietta-auto", "product": "Microsoft 365 Business Basic", "purchased": 6, "active": 6, "disabled": 0, "status": "OK", "finding": "Matches", "monthly_waste": 0.0}, {"client": "casa-luna", "product": "Microsoft 365 Business Basic", "purchased": 5, "active": 5, "disabled": 1, "status": "Check", "finding": "1 seat(s) over what was bought; 1 disabled account(s) still hold a seat", "monthly_waste": 0.0}], "clients": {"hartwell-reyes": "Hartwell & Reyes Law", "midtown-dental": "Midtown Dental Studio", "decatur-clinic": "Decatur Family Clinic", "ponce-bakery": "Ponce Street Bakery", "nguyen-accounting": "Nguyen Accounting", "marietta-auto": "Marietta Auto Parts", "casa-luna": "Casa Luna Restaurant Group"}, "notices": [{"kind": "Resolved", "ticket": "T-1047", "client": "Marietta Auto Parts", "lang": "es", "en": "Hi Jorge, we closed T-1047 (Barcode scanner not pairing). If it happens again, reply to this message and we will reopen it with the same number.", "es": "Hola Jorge, cerramos T-1047 (Barcode scanner not pairing). Si vuelve a pasar, responde este mensaje y lo reabrimos con el mismo número."}, {"kind": "Resolved", "ticket": "T-1050", "client": "Midtown Dental Studio", "lang": "en", "en": "Hi Amy, we closed T-1050 (Add new hygienist to scheduling software). If it happens again, reply to this message and we will reopen it with the same number.", "es": "Hola Amy, cerramos T-1050 (Add new hygienist to scheduling software). Si vuelve a pasar, responde este mensaje y lo reabrimos con el mismo número."}, {"kind": "Maintenance", "ticket": null, "client": "Nguyen Accounting", "lang": "en", "en": "Hi Nguyen Accounting team, we will run monthly security updates on your file server on Thursday, December 10 at 7:00 PM until 9:00 PM. What changes for you: shared folders will not open during that time. You don't need to do anything.", "es": "Hola equipo de Nguyen Accounting, haremos actualizaciones de seguridad mensuales del servidor de archivos el jueves 10 de diciembre a las 19:00 hasta las 21:00. Qué cambia para ustedes: las carpetas compartidas no abrirán durante ese tiempo. No tienen que hacer nada."}, {"kind": "Maintenance", "ticket": null, "client": "Casa Luna Restaurant Group", "lang": "es", "en": "Hi Casa Luna Restaurant Group team, we will run an update to the point of sale computers on Sunday, December 13 at 6:00 AM until 7:00 AM. What changes for you: the registers will restart once; card payments will be back before you open. You don't need to do anything.", "es": "Hola equipo de Casa Luna Restaurant Group, haremos una actualización de las computadoras de la caja el domingo 13 de diciembre a las 06:00 hasta las 07:00. Qué cambia para ustedes: las cajas se reiniciarán una vez; los pagos con tarjeta vuelven antes de abrir. No tienen que hacer nada."}]};</script>
+<script>(function () {
+  "use strict";
+  var D = DATA;
+  var $ = function (id) { return document.getElementById(id); };
+  var toDate = function (s) { var p = s.split(/[-T:]/); return new Date(+p[0], p[1] - 1, +p[2], +p[3], +p[4]); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var t12 = function (d) { var h = d.getHours(), m = d.getMinutes();
+    return ((h + 11) % 12 + 1) + ":" + (m < 10 ? "0" : "") + m + " " + (h < 12 ? "AM" : "PM"); };
+  var dur = function (min) { var neg = min < 0; min = Math.abs(Math.round(min));
+    var d = Math.floor(min / 1440), h = Math.floor(min % 1440 / 60), m = min % 60;
+    var s = d ? d + "d " + h + "h" : h ? h + "h " + (m < 10 ? "0" : "") + m + "m" : m + "m";
+    return neg ? s + " late" : s; };
+
+  var boardStart = toDate(D.now), loaded = Date.now();
+  var now = function () { return new Date(boardStart.getTime() + (Date.now() - loaded)); };
+  var dayStart = toDate(D.day_start), dayEnd = toDate(D.day_end);
+  var span = dayEnd - dayStart;
+  var pos = function (d) { return Math.max(0, Math.min(100, (toDate(d) - dayStart) / span * 100)); };
+
+  $("company").textContent = D.company;
+  $("day").textContent = boardStart.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+
+  // KPIs
+  var T = D.tickets;
+  var count = function (st) { return T.filter(function (t) { return t.status === st; }).length; };
+  var util = D.utilization, b = 0, a = 0;
+  util.forEach(function (u) { b += u.billable_min; a += u.available_min; });
+  var kpis = [
+    [T.length, "New requests today"], [count("Scheduled"), "Scheduled inside SLA"],
+    [count("Escalated"), "Escalated", count("Escalated") > 0], [count("Queued"), "Queued for tomorrow"],
+    [Math.round(b / a * 100) + "%", "Team utilization today"]
+  ];
+  $("kpis").innerHTML = kpis.map(function (k) {
+    return '<div class="kpi' + (k[2] ? " alert" : "") + '"><b>' + k[0] + "</b><span>" + k[1] + "</span></div>"; }).join("");
+
+  // Queue
+  function queue() {
+    var n = now();
+    var rows = ['<div class="qrow head"><span>Ticket</span><span>Pri.</span><span>Client</span><span>Request</span>' +
+      '<span>Assigned</span><span>SLA start by</span><span>Status</span></div>'];
+    T.forEach(function (t) {
+      var left = (toDate(t.start_by) - n) / 60000, cls, note;
+      if (t.status === "Scheduled") {
+        var margin = (toDate(t.start_by) - toDate(t.start)) / 60000;
+        var started = toDate(t.start) <= n;
+        cls = "green";
+        note = started ? "started " + t12(toDate(t.start)) : "starts " + t12(toDate(t.start)) + ", " + dur(margin) + " spare";
+      } else {
+        cls = left < 30 ? "red" : left < 120 ? "amber" : "green";
+        note = "by " + t12(toDate(t.start_by));
+      }
+      var assigned = t.tech ? esc(t.tech) + "<small>" + (t.mode === "field" ? "On site, " + esc(t.zone) : "Remote") + "</small>"
+        : '<span class="empty">Nobody yet</span><small>' + (t.mode === "field" ? "On site, " + esc(t.zone) : "Remote") + "</small>";
+      rows.push('<div class="qrow" data-id="' + t.id + '" tabindex="0" role="button" aria-label="Open ' + t.id + '">' +
+        '<span class="qid">' + t.id + "</span>" +
+        '<span><span class="pill ' + t.priority + '">' + t.priority + "</span></span>" +
+        '<span class="qclient">' + esc(t.client) + "<small>" + esc(t.tier) + " plan, via " + esc(t.channel) + "</small></span>" +
+        '<span class="qsubj">' + esc(t.subject) + "<small>" + esc(t.category) + ", about " + dur(t.minutes) + "</small></span>" +
+        '<span class="qtech">' + assigned + "</span>" +
+        '<span class="count ' + cls + '">' + dur(left) + "<small>" + note + "</small></span>" +
+        '<span class="status ' + t.status + '">' + t.status + "</span></div>");
+    });
+    $("queue").innerHTML = rows.join("");
+  }
+
+  // Timeline
+  function timeline() {
+    var html = ['<div class="hours"><span></span><div class="ticks">'];
+    for (var m = 0; m <= span / 60000; m += 60) {
+      var d = new Date(dayStart.getTime() + m * 60000);
+      var edge = m === 0 ? "translateX(0)" : m * 60000 >= span - 1 ? "translateX(-100%)" : "translateX(-50%)";
+      html.push('<span style="left:' + (m * 60000 / span * 100) + "%;transform:" + edge + '">' + t12(d) + "</span>");
+    }
+    html.push("</div></div>");
+    D.techs.forEach(function (x) {
+      var where = x.mode === "field" ? "Field, " + x.zones.join(" and ") : "Remote";
+      html.push('<div class="lane"><div class="who"><b>' + esc(x.name) + "</b><small>" + esc(where) + "</small></div>" +
+        '<div class="track" style="background-size:' + (100 / 9) + '% 100%">');
+      if (x.shift[1] < D.day_end) html.push('<div class="off" style="left:' + pos(x.shift[1]) + '%;right:0"></div>');
+      x.blocks.forEach(function (bk) {
+        var l = pos(bk.start), w = pos(bk.end) - l;
+        var title = bk.kind === "ticket" ? bk.ticket + " " + bk.title : bk.title;
+        var label = bk.kind === "ticket" ? "<b>" + bk.ticket + "</b><span>" + esc(bk.title) + "</span>"
+          : bk.kind === "travel" ? "" : "<span>" + esc(bk.title) + "</span>";
+        html.push('<div class="blk ' + bk.kind + " " + (bk.priority || "") + '"' + (bk.ticket ? ' data-id="' + bk.ticket + '"' : "") +
+          ' style="left:' + l + "%;width:" + w + '%" title="' + esc(title + ", " + t12(toDate(bk.start)) + " to " + t12(toDate(bk.end))) + '">' + label + "</div>");
+      });
+      html.push("</div></div>");
+    });
+    html.push('<div class="nowline" id="nowline"></div>');
+    $("timeline").innerHTML = html.join("");
+  }
+  function moveNow() {
+    var n = now(), line = $("nowline");
+    var pct = (n - dayStart) / span * 100;
+    if (pct < 0 || pct > 100) { line.style.display = "none"; return; }
+    line.style.left = "calc(170px + (100% - 170px) * " + pct / 100 + ")";
+  }
+
+  // Escalations and queued
+  var escs = T.filter(function (t) { return t.status === "Escalated"; });
+  var queued = T.filter(function (t) { return t.status === "Queued"; });
+  $("escalations").innerHTML = (escs.length ? escs.map(function (t) {
+    return '<div class="esc"><div class="meta"><span class="pill ' + t.priority + '">' + t.priority + "</span>" +
+      "<span>" + t.id + ", " + esc(t.client) + ", " + esc(t.tier) + " plan</span></div>" +
+      "<h3>" + esc(t.subject) + "</h3><p><b>Why:</b> " + esc(t.escalation) + "</p>" +
+      "<p><b>Options for the service manager:</b></p><ul>" + t.options.map(function (o) { return "<li>" + esc(o) + "</li>"; }).join("") +
+      "</ul></div>"; }).join("") : '<p class="empty">Nothing to escalate.</p>') +
+    queued.map(function (t) { return '<div class="queued"><b>' + t.id + " " + esc(t.subject) + "</b><br>" + esc(t.note) + "</div>"; }).join("");
+
+  // Utilization
+  $("util").innerHTML = util.map(function (u) {
+    var p = Math.round(u.utilization * 100);
+    return '<div class="urow"><div>' + esc(u.tech) + "<small>" + (u.billable_min / 60).toFixed(1) + " of " +
+      (u.available_min / 60).toFixed(1) + " h" + (u.travel_min ? ", " + u.travel_min + " min travel" : "") + "</small></div>" +
+      '<div class="ubar"><i class="' + (p < 50 ? "low" : "") + '" style="width:' + p + '%"></i><span class="target" style="left:75%"></span></div>' +
+      '<div class="upct">' + p + "%</div></div>"; }).join("") +
+    '<p class="unote">Lowest today: ' + esc(util.slice().sort(function (x, y) { return x.utilization - y.utilization; })[0].tech) +
+    ". The first place to look for room when something has to move.</p>";
+
+  // Status and age
+  function bars(el, pairs, cls) {
+    var max = Math.max.apply(null, pairs.map(function (p) { return p[1]; })) || 1;
+    $(el).innerHTML = pairs.map(function (p) {
+      return '<div class="brow"><span>' + esc(p[0]) + '</span><div class="bbar"><i class="' + (cls(p[0]) || "") +
+        '" style="width:' + (p[1] / max * 100) + '%"></i></div><b>' + p[1] + "</b></div>"; }).join("");
+  }
+  var order = ["Escalated", "Queued", "Scheduled", "In progress", "Waiting on client", "Waiting on parts", "Resolved today"];
+  bars("status", order.filter(function (k) { return D.status[k]; }).map(function (k) { return [k, D.status[k]]; }),
+    function (k) { return k === "Escalated" ? "alert" : k.indexOf("Waiting") === 0 ? "muted" : k === "Queued" ? "warn" : ""; });
+  bars("ages", D.ages.map(function (a) { return [a.bucket, a.count]; }),
+    function (k) { return k === "Over 7 days" ? "alert" : k === "3 to 7 days" ? "warn" : ""; });
+
+  // Licenses
+  var waste = 0;
+  $("licenses").innerHTML = "<thead><tr><th>Client</th><th>Product</th><th>Bought</th><th>Active</th><th>Disabled</th><th>Finding</th><th>Monthly savings</th></tr></thead><tbody>" +
+    D.licenses.map(function (r) { waste += r.monthly_waste;
+      return "<tr><td>" + esc(D.clients[r.client]) + "</td><td>" + esc(r.product) + '</td><td class="n">' + r.purchased +
+        '</td><td class="n">' + r.active + '</td><td class="n">' + r.disabled + '</td><td class="' + (r.status === "OK" ? "okk" : "chk") + '">' +
+        esc(r.finding) + '</td><td class="n">' + (r.monthly_waste ? "$" + r.monthly_waste.toFixed(2) : "") + "</td></tr>"; }).join("") +
+    '</tbody><tfoot><tr><td colspan="6">Seats that could be freed or cancelled this month</td><td class="n">$' + waste.toFixed(2) + "</td></tr></tfoot>";
+
+  // Notices
+  var all = [];
+  var receivedCount = 0;
+  T.forEach(function (t) { t.notices.forEach(function (n) { if (n.kind === "Received") { receivedCount++; return; } all.push({ kind: n.kind, to: t.client + ", " + t.contact, id: t.id, lang: n.lang, en: n.en, es: n.es }); }); });
+  D.notices.forEach(function (n) { all.push({ kind: n.kind, to: n.client, id: n.ticket, lang: n.lang, en: n.en, es: n.es }); });
+  var rank = { Delay: 0, Scheduled: 1, Maintenance: 2, Resolved: 3, Received: 4 };
+  all.sort(function (x, y) { return rank[x.kind] - rank[y.kind]; });
+  $("notices").innerHTML = all.map(function (n, i) {
+    return '<div class="notice"><div class="nhead"><span class="kind ' + n.kind + '">' + n.kind + "</span>" +
+      '<span class="lang" role="group" aria-label="Language"><button data-n="' + i + '" data-l="en" aria-pressed="' + (n.lang === "en") + '">EN</button>' +
+      '<button data-n="' + i + '" data-l="es" aria-pressed="' + (n.lang === "es") + '">ES</button></span></div>' +
+      '<span class="to">To ' + esc(n.to) + (n.id ? ", " + n.id : "") + '</span><p id="nt' + i + '">' + esc(n[n.lang]) + "</p></div>"; }).join("");
+  $("notices").insertAdjacentHTML("afterend", '<p class="unote">Plus ' + receivedCount + ' "we got your request" replies, one per ticket (<code>python -m dispatch notices</code>).</p>');
+  $("notices").addEventListener("click", function (e) {
+    var bt = e.target.closest("button[data-n]"); if (!bt) return;
+    var i = bt.getAttribute("data-n"), l = bt.getAttribute("data-l");
+    $("nt" + i).textContent = all[i][l];
+    bt.parentNode.querySelectorAll("button").forEach(function (o) { o.setAttribute("aria-pressed", String(o === bt)); });
+  });
+
+  // Ticket drawer
+  function open(id) {
+    var t = T.filter(function (x) { return x.id === id; })[0]; if (!t) return;
+    var dr = $("drawer");
+    dr.innerHTML = '<div class="panel" role="dialog" aria-modal="true" aria-label="' + t.id + '"><button class="close">Close</button>' +
+      '<span class="pill ' + t.priority + '">' + t.priority + "</span><h3>" + t.id + " " + esc(t.subject) + "</h3><dl>" +
+      "<dt>Client</dt><dd>" + esc(t.client) + " (" + esc(t.tier) + ")</dd><dt>Contact</dt><dd>" + esc(t.contact) + "</dd>" +
+      "<dt>Came in</dt><dd>" + esc(t.channel) + ", " + t12(toDate(t.received)) + "</dd>" +
+      "<dt>Impact</dt><dd>" + t.impact + "</dd><dt>Urgency</dt><dd>" + t.urgency + "</dd>" +
+      "<dt>Work</dt><dd>" + esc(t.category) + ", " + (t.mode === "field" ? "on site in " + esc(t.zone) : "remote") + ", " + dur(t.minutes) + "</dd>" +
+      "<dt>SLA start by</dt><dd>" + toDate(t.start_by).toLocaleDateString("en-US", { weekday: "short" }) + " " + t12(toDate(t.start_by)) + "</dd>" +
+      "<dt>Status</dt><dd>" + t.status + (t.tech ? ", " + esc(t.tech) + " at " + t12(toDate(t.start)) : "") + "</dd></dl>" +
+      "<p><b>Why this priority</b></p><ul>" + t.why.map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>" +
+      (t.escalation ? "<p><b>Escalated:</b> " + esc(t.escalation) + "</p>" : "") + "</div>";
+    dr.hidden = false;
+    dr.querySelector(".close").focus();
+  }
+  $("drawer").addEventListener("click", function (e) {
+    if (e.target.id === "drawer" || e.target.classList.contains("close")) $("drawer").hidden = true; });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") $("drawer").hidden = true;
+    if (e.key === "Enter" && e.target.dataset && e.target.dataset.id) open(e.target.dataset.id);
+  });
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-id]"); if (el && !el.closest(".drawer")) open(el.getAttribute("data-id")); });
+
+  function tick() { $("clock").textContent = t12(now()); moveNow(); }
+  timeline(); queue(); tick();
+  setInterval(tick, 1000);
+  setInterval(queue, 15000);
+})();
+</script>
+</body>
+</html>

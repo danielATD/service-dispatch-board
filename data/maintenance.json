@@ -1,0 +1,8 @@
+[
+  {"client": "nguyen-accounting", "start": "2026-12-10 19:00", "end": "2026-12-10 21:00",
+   "what_en": "monthly security updates on your file server", "what_es": "actualizaciones de seguridad mensuales del servidor de archivos",
+   "impact_en": "shared folders will not open during that time", "impact_es": "las carpetas compartidas no abrirán durante ese tiempo"},
+  {"client": "casa-luna", "start": "2026-12-13 06:00", "end": "2026-12-13 07:00",
+   "what_en": "an update to the point of sale computers", "what_es": "una actualización de las computadoras de la caja",
+   "impact_en": "the registers will restart once; card payments will be back before you open", "impact_es": "las cajas se reiniciarán una vez; los pagos con tarjeta vuelven antes de abrir"}
+]

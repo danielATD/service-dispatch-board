@@ -1,0 +1,16 @@
+{
+  "company": "Peachtree Tech Partners (fictional)",
+  "clients": [
+    {"id": "hartwell-reyes", "name": "Hartwell & Reyes Law", "zone": "Buckhead", "tier": "Gold", "language": "en", "domains": ["hartwellreyes.example"]},
+    {"id": "midtown-dental", "name": "Midtown Dental Studio", "zone": "Midtown", "tier": "Gold", "language": "en", "domains": ["midtowndental.example"]},
+    {"id": "decatur-clinic", "name": "Decatur Family Clinic", "zone": "Decatur", "tier": "Gold", "language": "en", "domains": ["decaturfamilyclinic.example"]},
+    {"id": "ponce-bakery", "name": "Ponce Street Bakery", "zone": "Midtown", "tier": "Standard", "language": "en", "domains": ["poncebakery.example"]},
+    {"id": "nguyen-accounting", "name": "Nguyen Accounting", "zone": "Buckhead", "tier": "Standard", "language": "en", "domains": ["nguyencpa.example"]},
+    {"id": "marietta-auto", "name": "Marietta Auto Parts", "zone": "Marietta", "tier": "Standard", "language": "es", "domains": ["mariettaautoparts.example"]},
+    {"id": "casa-luna", "name": "Casa Luna Restaurant Group", "zone": "Decatur", "tier": "Standard", "language": "es", "domains": ["casalunaatl.example"]}
+  ],
+  "sla_start_by_business_minutes": {
+    "Gold":     {"P1": 60,  "P2": 240, "P3": 540,  "P4": 1620},
+    "Standard": {"P1": 120, "P2": 480, "P3": 1080, "P4": 2700}
+  }
+}

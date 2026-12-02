@@ -1,0 +1,9 @@
+Channel: email
+From: Amy Chen <amy.chen@midtowndental.example>
+Received: 2026-12-07 08:05
+Subject: Printers offline at the front desk
+
+Hi team,
+The front desk printer and the label printer both show offline since we opened.
+We restarted them and nothing changed. Patients are waiting to check in.
+Thanks, Amy

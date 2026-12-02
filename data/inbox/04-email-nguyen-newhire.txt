@@ -1,0 +1,8 @@
+Channel: email
+From: Linh Nguyen <linh@nguyencpa.example>
+Received: 2026-12-07 07:48
+Subject: New hire on Wednesday
+
+Hello, we have a new hire who starts Wednesday. We need a laptop set up at the office
+with our usual programs and a Microsoft 365 account. No rush before Wednesday.
+Linh

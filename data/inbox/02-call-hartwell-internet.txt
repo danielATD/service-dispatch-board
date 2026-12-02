@@ -1,0 +1,9 @@
+Channel: phone
+Caller: Robert Hartwell, office manager
+Client: hartwell-reyes
+Received: 2026-12-07 08:20
+Subject: Internet down, whole office
+
+Called at 8:20. Whole office has no internet since about 8:15, desk phones are down too.
+ISP says the line is fine on their side. Firewall shows an amber light.
+He asked us to send someone. Best number is the main line.

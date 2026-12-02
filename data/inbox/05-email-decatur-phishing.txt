@@ -1,0 +1,9 @@
+Channel: email
+From: Karen Mills <kmills@decaturfamilyclinic.example>
+Received: 2026-12-07 08:40
+Subject: I think I made a mistake
+
+Good morning. I got an email that said my mailbox was full and asked me to reset my password.
+I clicked the link and typed my password before I noticed the address looked strange.
+What should I do?
+Karen, front office

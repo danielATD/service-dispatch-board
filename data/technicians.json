@@ -1,0 +1,20 @@
+{
+  "lunch": ["12:30", "13:00"],
+  "technicians": [
+    {"id": "maria", "name": "Maria Alvarez", "mode": "remote", "zones": [], "shift": ["08:30", "17:30"],
+     "skills": ["network", "m365", "security", "accounts"], "languages": ["en", "es"],
+     "booked": [{"start": "14:00", "end": "16:00", "title": "Quarterly network review, Midtown Dental", "billable": true}]},
+    {"id": "kevin", "name": "Kevin Brooks", "mode": "remote", "zones": [], "shift": ["08:30", "17:30"],
+     "skills": ["accounts", "m365", "software", "printers", "hardware", "licensing"], "languages": ["en"],
+     "booked": []},
+    {"id": "luis", "name": "Luis Ortega", "mode": "field", "zones": ["Buckhead", "Midtown"], "shift": ["08:30", "17:30"],
+     "skills": ["hardware", "network", "printers", "onboarding"], "languages": ["en", "es"],
+     "booked": [{"start": "09:00", "end": "11:00", "title": "Server rack move, Nguyen Accounting", "billable": true, "zone": "Buckhead"}]},
+    {"id": "dana", "name": "Dana Whitfield", "mode": "field", "zones": ["Decatur", "Midtown"], "shift": ["08:30", "17:30"],
+     "skills": ["hardware", "printers", "onboarding"], "languages": ["en"],
+     "booked": [{"start": "13:00", "end": "14:00", "title": "Internal training", "billable": false}]},
+    {"id": "sam", "name": "Sam Patel", "mode": "field", "zones": ["Marietta", "Buckhead"], "shift": ["08:30", "13:30"],
+     "skills": ["network", "hardware", "security"], "languages": ["en"],
+     "booked": []}
+  ]
+}

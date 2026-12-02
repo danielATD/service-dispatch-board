@@ -1,0 +1,6 @@
+Channel: email
+From: Paula Greene <paula@poncebakery.example>
+Received: 2026-12-07 08:33
+Subject: Warning on the office PC
+
+The office PC shows a "disk failure imminent" warning when it starts. It still works for now.

@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Plan the sample day
+        run: python -m dispatch plan
+      - name: Notices and license check
+        run: python -m dispatch notices > /dev/null && python -m dispatch licenses
+      - name: The published board matches the code
+        run: python -m dispatch board && git diff --exit-code docs/index.html

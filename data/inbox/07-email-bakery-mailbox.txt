@@ -1,0 +1,7 @@
+Channel: email
+From: Paula Greene <paula@poncebakery.example>
+Received: 2026-12-07 08:15
+Subject: Shared mailbox access for Jess
+
+Hi! Can you add our new manager Jess to the orders shared mailbox? Her account already exists.
+Thank you, Paula

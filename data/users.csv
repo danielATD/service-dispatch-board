@@ -1,0 +1,78 @@
+client,user,product,account_status
+hartwell-reyes,blake@hartwellreyes.example,Microsoft 365 Business Standard,active
+hartwell-reyes,casey@hartwellreyes.example,Microsoft 365 Business Standard,active
+hartwell-reyes,reese@hartwellreyes.example,Microsoft 365 Business Standard,active
+hartwell-reyes,hayden@hartwellreyes.example,Microsoft 365 Business Standard,active
+hartwell-reyes,alex@hartwellreyes.example,Microsoft 365 Business Standard,active
+hartwell-reyes,jamie@hartwellreyes.example,Microsoft 365 Business Standard,active
+hartwell-reyes,quinn@hartwellreyes.example,Microsoft 365 Business Standard,active
+hartwell-reyes,emerson@hartwellreyes.example,Microsoft 365 Business Standard,active
+hartwell-reyes,riley@hartwellreyes.example,Microsoft 365 Business Standard,active
+hartwell-reyes,skyler@hartwellreyes.example,Microsoft 365 Business Standard,active
+hartwell-reyes,jordan@hartwellreyes.example,Microsoft 365 Business Standard,active
+hartwell-reyes,cameron@hartwellreyes.example,Microsoft 365 Business Standard,disabled
+hartwell-reyes,morgan@hartwellreyes.example,Microsoft 365 Business Standard,disabled
+hartwell-reyes,skyler@hartwellreyes.example,Adobe Acrobat Pro,active
+hartwell-reyes,hayden@hartwellreyes.example,Adobe Acrobat Pro,active
+hartwell-reyes,taylor@hartwellreyes.example,Adobe Acrobat Pro,active
+hartwell-reyes,jordan@hartwellreyes.example,Adobe Acrobat Pro,active
+midtown-dental,taylor@midtowndental.example,Microsoft 365 Business Basic,active
+midtown-dental,skyler@midtowndental.example,Microsoft 365 Business Basic,active
+midtown-dental,jamie@midtowndental.example,Microsoft 365 Business Basic,active
+midtown-dental,rowan@midtowndental.example,Microsoft 365 Business Basic,active
+midtown-dental,drew@midtowndental.example,Microsoft 365 Business Basic,active
+midtown-dental,emerson@midtowndental.example,Microsoft 365 Business Basic,active
+midtown-dental,jordan@midtowndental.example,Microsoft 365 Business Basic,active
+midtown-dental,blake@midtowndental.example,Microsoft 365 Business Basic,active
+midtown-dental,parker@midtowndental.example,Microsoft 365 Business Basic,active
+midtown-dental,alex@midtowndental.example,Microsoft 365 Business Basic,active
+midtown-dental,morgan@midtowndental.example,Microsoft 365 Business Basic,disabled
+midtown-dental,jamie@midtowndental.example,Dentrix Ascend seat,active
+midtown-dental,avery@midtowndental.example,Dentrix Ascend seat,active
+midtown-dental,hayden@midtowndental.example,Dentrix Ascend seat,active
+midtown-dental,quinn@midtowndental.example,Dentrix Ascend seat,active
+midtown-dental,skyler@midtowndental.example,Dentrix Ascend seat,active
+midtown-dental,taylor@midtowndental.example,Dentrix Ascend seat,active
+midtown-dental,casey@midtowndental.example,Dentrix Ascend seat,active
+decatur-clinic,skyler@decaturfamilyclinic.example,Microsoft 365 Business Premium,active
+decatur-clinic,casey@decaturfamilyclinic.example,Microsoft 365 Business Premium,active
+decatur-clinic,jordan@decaturfamilyclinic.example,Microsoft 365 Business Premium,active
+decatur-clinic,drew@decaturfamilyclinic.example,Microsoft 365 Business Premium,active
+decatur-clinic,rowan@decaturfamilyclinic.example,Microsoft 365 Business Premium,active
+decatur-clinic,quinn@decaturfamilyclinic.example,Microsoft 365 Business Premium,active
+decatur-clinic,blake@decaturfamilyclinic.example,Microsoft 365 Business Premium,active
+decatur-clinic,taylor@decaturfamilyclinic.example,Microsoft 365 Business Premium,active
+decatur-clinic,jamie@decaturfamilyclinic.example,Microsoft 365 Business Premium,active
+decatur-clinic,emerson@decaturfamilyclinic.example,Microsoft 365 Business Premium,active
+decatur-clinic,riley@decaturfamilyclinic.example,Microsoft 365 Business Premium,active
+decatur-clinic,alex@decaturfamilyclinic.example,Microsoft 365 Business Premium,active
+decatur-clinic,hayden@decaturfamilyclinic.example,Microsoft 365 Business Premium,disabled
+ponce-bakery,taylor@poncebakery.example,Microsoft 365 Business Basic,active
+ponce-bakery,jamie@poncebakery.example,Microsoft 365 Business Basic,active
+ponce-bakery,morgan@poncebakery.example,Microsoft 365 Business Basic,active
+nguyen-accounting,emerson@nguyencpa.example,Microsoft 365 Business Standard,active
+nguyen-accounting,skyler@nguyencpa.example,Microsoft 365 Business Standard,active
+nguyen-accounting,blake@nguyencpa.example,Microsoft 365 Business Standard,active
+nguyen-accounting,avery@nguyencpa.example,Microsoft 365 Business Standard,active
+nguyen-accounting,drew@nguyencpa.example,Microsoft 365 Business Standard,active
+nguyen-accounting,parker@nguyencpa.example,Microsoft 365 Business Standard,active
+nguyen-accounting,riley@nguyencpa.example,Microsoft 365 Business Standard,active
+nguyen-accounting,casey@nguyencpa.example,Microsoft 365 Business Standard,active
+nguyen-accounting,jordan@nguyencpa.example,Microsoft 365 Business Standard,active
+nguyen-accounting,taylor@nguyencpa.example,Microsoft 365 Business Standard,active
+nguyen-accounting,avery@nguyencpa.example,QuickBooks Online Accountant,active
+nguyen-accounting,taylor@nguyencpa.example,QuickBooks Online Accountant,active
+nguyen-accounting,drew@nguyencpa.example,QuickBooks Online Accountant,active
+nguyen-accounting,quinn@nguyencpa.example,QuickBooks Online Accountant,active
+marietta-auto,emerson@mariettaautoparts.example,Microsoft 365 Business Basic,active
+marietta-auto,blake@mariettaautoparts.example,Microsoft 365 Business Basic,active
+marietta-auto,parker@mariettaautoparts.example,Microsoft 365 Business Basic,active
+marietta-auto,casey@mariettaautoparts.example,Microsoft 365 Business Basic,active
+marietta-auto,drew@mariettaautoparts.example,Microsoft 365 Business Basic,active
+marietta-auto,jamie@mariettaautoparts.example,Microsoft 365 Business Basic,active
+casa-luna,jordan@casalunaatl.example,Microsoft 365 Business Basic,active
+casa-luna,rowan@casalunaatl.example,Microsoft 365 Business Basic,active
+casa-luna,skyler@casalunaatl.example,Microsoft 365 Business Basic,active
+casa-luna,taylor@casalunaatl.example,Microsoft 365 Business Basic,active
+casa-luna,reese@casalunaatl.example,Microsoft 365 Business Basic,active
+casa-luna,riley@casalunaatl.example,Microsoft 365 Business Basic,disabled

@@ -1,0 +1,8 @@
+Channel: phone
+Caller: Jorge Ramirez, gerente
+Client: marietta-auto
+Received: 2026-12-07 08:31
+Subject: POS lento en el mostrador 2
+
+Llamó Jorge. El POS del mostrador 2 está lento y se congela cada tanto, sobre todo al cobrar.
+Pueden revisarlo esta semana, no es urgente. Prefiere que le escriban en español.

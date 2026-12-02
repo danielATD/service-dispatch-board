@@ -1,0 +1,8 @@
+Channel: phone
+Caller: Jorge Ramirez, gerente
+Client: marietta-auto
+Received: 2026-12-07 08:50
+Subject: Wi-Fi del almacén se cae
+
+Llamó otra vez. El Wi-Fi del almacén se cae cada pocos minutos y los escáneres pierden la conexión.
+No pueden despachar pedidos. Pide que alguien venga hoy.

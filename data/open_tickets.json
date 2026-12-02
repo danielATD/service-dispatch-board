@@ -1,0 +1,12 @@
+[
+  {"id": "T-1032", "client": "midtown-dental", "summary": "Replace failing UPS battery in server closet", "created": "2026-11-23 10:15", "status": "Waiting on parts", "contact": "Amy Chen"},
+  {"id": "T-1038", "client": "hartwell-reyes", "summary": "Set up scan to folder for paralegal team", "created": "2026-11-27 14:02", "status": "Waiting on client", "contact": "Robert Hartwell"},
+  {"id": "T-1041", "client": "ponce-bakery", "summary": "Tablet POS will not update", "created": "2026-11-30 09:40", "status": "In progress", "contact": "Paula Greene"},
+  {"id": "T-1043", "client": "decatur-clinic", "summary": "New label printer for lab", "created": "2026-12-01 11:20", "status": "Waiting on parts", "contact": "Karen Mills"},
+  {"id": "T-1044", "client": "casa-luna", "summary": "Configurar correo en el celular del gerente", "created": "2026-12-02 16:05", "status": "Waiting on client", "contact": "Lucia Herrera"},
+  {"id": "T-1046", "client": "nguyen-accounting", "summary": "VPN slow from home for two staff", "created": "2026-12-03 08:50", "status": "In progress", "contact": "Linh Nguyen"},
+  {"id": "T-1047", "client": "marietta-auto", "summary": "Barcode scanner not pairing", "created": "2026-12-03 13:30", "status": "Resolved", "resolved": "2026-12-07 08:45", "contact": "Jorge Ramirez"},
+  {"id": "T-1049", "client": "hartwell-reyes", "summary": "Conference room display not detected", "created": "2026-12-04 09:10", "status": "In progress", "contact": "Robert Hartwell"},
+  {"id": "T-1050", "client": "midtown-dental", "summary": "Add new hygienist to scheduling software", "created": "2026-12-04 15:45", "status": "Resolved", "resolved": "2026-12-07 08:40", "contact": "Amy Chen"},
+  {"id": "T-1051", "client": "decatur-clinic", "summary": "Fax line to email bounces", "created": "2026-12-04 16:30", "status": "Waiting on client", "contact": "Karen Mills"}
+]
